@@ -1,0 +1,96 @@
+{
+  "_comment": [
+    "Two things live here. `payer` is the stable per-payer config: copy it, fill in the",
+    "claimant's real values, and reuse it every month. `invoiceSkeleton` is the shape the",
+    "invoify POST /api/invoice/generate route expects (InvoiceType, see lib/schemas.ts).",
+    "",
+    "Ship NOTHING from invoify's fill-values sample data. 'Bank Inc.' / 'John Doe' /",
+    "'445566998877' are upstream dummies and must never reach an invoice."
+  ],
+
+  "payer": {
+    "receiptsRoot": "~/path/to/invoice",
+    "monthFolder": "YYYY-MM",
+    "receiptsSubdir": "receipts",
+    "outputName": "<Sender>-<NUMBER>-EXP.pdf",
+    "invoiceNumberScheme": "<PREFIX>-<NNN>-EXP, matching that month's service invoice number",
+    "paymentTerms": "Net 30",
+    "currency": "EUR",
+    "pdfTemplate": 2,
+    "ignoreInFolder": [
+      "the month's service invoice PDF",
+      "the Clockify / timesheet PDF"
+    ]
+  },
+
+  "invoiceSkeleton": {
+    "sender": {
+      "name": "",
+      "address": "",
+      "zipCode": "",
+      "city": "",
+      "country": "",
+      "email": "",
+      "customInputs": [{ "key": "BRN", "value": "" }]
+    },
+    "receiver": {
+      "name": "",
+      "address": "",
+      "zipCode": "",
+      "city": "",
+      "country": "",
+      "email": "",
+      "customInputs": [{ "key": "CHE", "value": "" }]
+    },
+    "details": {
+      "invoiceLogo": "",
+      "invoiceNumber": "",
+      "invoiceDate": "YYYY-MM-DDT00:00:00.000Z",
+      "dueDate": "YYYY-MM-DDT00:00:00.000Z",
+      "currency": "EUR",
+      "language": "English",
+
+      "_items_comment": [
+        "One per receipt, chronological. unitPrice and total MUST be fixed 2-decimal",
+        "STRINGS — the template prints those two fields raw, so a float 19.0 renders",
+        "as '19 EUR'. The page citation is appended by scripts/set_page_refs.py."
+      ],
+      "items": [
+        {
+          "name": "Expenses Reimburse - <Event> - <Expense Type>",
+          "description": "<vendor, address, city> - <D Mon YYYY> - <CUR 0,000.00> @ <rate> <CUR>/EUR (ECB <date>[, last publication before <txn date>]) [receipt p.N]",
+          "quantity": 1,
+          "unitPrice": "0.00",
+          "total": "0.00"
+        }
+      ],
+
+      "paymentInformation": {
+        "paymentType": "bank",
+        "bankName": "",
+        "accountName": "",
+        "accountNumber": "",
+        "network": "",
+        "walletAddress": "",
+        "asset": ""
+      },
+      "taxDetails": { "amount": 0, "amountType": "amount", "taxID": "" },
+      "discountDetails": { "amount": 0, "amountType": "amount" },
+      "shippingDetails": { "cost": 0, "costType": "amount" },
+
+      "subTotal": 0,
+      "totalAmount": 0,
+      "_totals_comment": "subTotal and totalAmount stay numeric, unlike the item fields.",
+      "totalAmountInWords": "",
+      "_words_comment": "node -e \"const n=require('number-to-words');const p=TOTAL,i=Math.floor(p),f=Math.round((p-i)*100);let r=n.toWords(i).replace(/^\\w/,c=>c.toUpperCase())+' Euro';if(f>0)r+=' and '+n.toWords(f)+' Cent';console.log(r)\"",
+
+      "additionalNotes": "Reimbursement of out-of-pocket expenses incurred <period> for <events>. Non-EUR receipts are converted at the ECB daily euro reference rate for the transaction date; where the ECB published no rate that day, the last rate published before the transaction is used, as stated on the line. <N> lines claim only part of the attached receipt and state the claimed portion explicitly. Supporting receipts are attached from page N onward, in the same order as the lines above; each line cites its receipt page.",
+      "_notes_comment": "Keep the phrase 'attached from page N onward' verbatim — set_page_refs.py rewrites it by regex.",
+
+      "paymentTerms": "Net 30",
+      "signature": { "data": "" },
+      "exchangeEnabled": false,
+      "pdfTemplate": 2
+    }
+  }
+}

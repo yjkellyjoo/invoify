@@ -30,6 +30,9 @@ yarn-error.log*
 # local dev-autofill data (personal invoice info); seeded from the example
 /fill-values.local.json
 
+# filled-in expense-invoice skill config (claimant's real details); seeded from reference/config.example.json
+/.claude/skills/expense-reimbursement-invoice/config.local.json
+
 # vercel
 .vercel
 
