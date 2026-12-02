@@ -17,6 +17,8 @@ Invoify is a web-based invoice generator application built with Next.js 13, Type
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
     - [Installation](#installation)
+    - [Customizing the dev autofill (optional)](#customizing-the-dev-autofill-optional)
+    - [Expense-reimbursement invoices (optional)](#expense-reimbursement-invoices-optional)
   - [License](#license)
 
 
@@ -102,6 +104,25 @@ cp fill-values.local.example.json fill-values.local.json
 ```
 
 `fill-values.local.json` is gitignored, so your personal data never gets committed. If the file is absent, the example is used automatically — no setup is required. The invoice/due dates are set to the current date at runtime, so leave them out of the JSON. Restart the dev server after creating the file (`next.config.js` reads it at startup).
+### Expense-reimbursement invoices (optional)
+
+`.claude/skills/expense-reimbursement-invoice/` holds a [Claude Code](https://claude.com/claude-code) skill that turns a folder of receipts into a single PDF: an invoice whose every line cites the page its receipt sits on, followed by the receipts in that same order. It posts an `InvoiceType` body straight to this app's `POST /api/invoice/generate` route, so the dev server has to be running, but no browser UI is involved.
+
+It shells out to `poppler` and `qpdf`:
+
+```bash
+brew install poppler qpdf
+```
+
+Copy the committed example and fill in your own details:
+
+```bash
+cp .claude/skills/expense-reimbursement-invoice/reference/config.example.json \
+   .claude/skills/expense-reimbursement-invoice/config.local.json
+```
+
+`config.local.json` is gitignored, exactly like `fill-values.local.json`, so your sender, client and bank details never get committed. Invoke the skill with `/expense-reimbursement-invoice`.
+
 <!-- LICENSE -->
 ## License
 
