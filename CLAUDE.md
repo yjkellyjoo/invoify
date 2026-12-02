@@ -7,7 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` — start the Next.js dev server at http://localhost:3000.
 - `npm run build` — production build.
 - `npm start` — serve the production build.
-- `npm run lint` — run `next lint` (ESLint via `next/core-web-vitals`).
+- `npm run lint` — runs `next lint`. The repo ships no ESLint config, so on a fresh
+  checkout this drops into Next.js's interactive setup prompt rather than linting.
+  Linting is not a required gate here.
 - `npm run analyze` — build with the bundle analyzer (`ANALYZE=true`).
 
 There is no test runner configured in this repo.
@@ -62,3 +64,15 @@ Uses `next-intl` with locale-prefixed routing. Routes live under `app/[locale]/`
 - `lib/helpers.ts` — number/price formatting, `formatPriceToString` (number-to-words), `flattenObject` (used for XLSX export), `getInvoiceTemplate`.
 - `lib/schemas.ts` — Zod schemas; edit here to change invoice fields.
 - The `@/*` path alias maps to the repo root (`tsconfig.json`).
+
+## Skills
+
+`.claude/skills/expense-reimbursement-invoice/` is a project skill that turns a folder of receipts into one reimbursement PDF — an invoice whose every line cites its receipt's page, with the receipts merged in behind it.
+It drives `POST /api/invoice/generate` directly with a raw `InvoiceType` body, so `npm run dev` must be running; it reads the port out of the dev log rather than assuming 3000.
+
+- `SKILL.md` — the workflow, from config through FX conversion, rendering, page references, merge and verification.
+- `scripts/build_receipt_pages.py` — builds one PDF per invoice line, downscaling photos so the merged file stays mailable.
+- `scripts/set_page_refs.py` — stamps each line with the page its receipt lands on in the merged file. The reference is circular, so the loop is render, count, stamp, re-render, confirm.
+- `reference/config.example.json` — the committed shape. The filled-in `config.local.json` beside it is gitignored because it holds real claimant details.
+
+Needs `poppler` and `qpdf` on the PATH (`brew install poppler qpdf`).
